@@ -1,0 +1,18 @@
+$breakpoint-tablet: 1024px;
+$content-max-width: 1126px;
+
+$color-text: #6b6375;
+$color-heading: #08060d;
+$color-background: #fff;
+$color-border: #e5e4e7;
+$color-code-background: #f4f3ec;
+$color-accent: #aa3bff;
+$color-accent-background: rgba(170, 59, 255, 0.1);
+$color-accent-border: rgba(170, 59, 255, 0.5);
+$color-social-background: rgba(244, 243, 236, 0.5);
+$shadow:
+  rgba(0, 0, 0, 0.1) 0 10px 15px -3px, rgba(0, 0, 0, 0.05) 0 4px 6px -2px;
+
+$font-sans: system-ui, 'Segoe UI', Roboto, sans-serif;
+$font-heading: system-ui, 'Segoe UI', Roboto, sans-serif;
+$font-mono: ui-monospace, Consolas, monospace;
