@@ -1,7 +1,8 @@
 function Footer() {
   return (
-    <footer className="site-footer">
-      <span>Built with React and Webpack</span>
+    <footer className="site-footer" id="about">
+      <span>elsewhere</span>
+      <span>For the journeys that stay with you.</span>
     </footer>
   )
 }

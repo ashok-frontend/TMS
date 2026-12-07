@@ -1,83 +1,97 @@
-import { useState } from 'react'
-import HeroSection from '../components/HeroSection'
-import reactLogo from '../assets/react.svg'
-
 function HomePage() {
-  const [count, setCount] = useState(0)
-
   return (
-    <>
-      <section id="center">
-        <HeroSection />
-        <div>
-          <h1>Get started</h1>
-          <p>
-            Edit <code>src/pages/HomePage.tsx</code> and save to test{' '}
-            <code>HMR</code>
+    <div className="travel-home">
+      <section className="hero-banner" aria-labelledby="hero-title">
+        <div className="hero-banner__image" aria-hidden="true" />
+        <div className="hero-banner__shade" aria-hidden="true" />
+
+        <div className="hero-banner__content">
+          <p className="hero-banner__eyebrow">
+            <span className="hero-banner__eyebrow-dot" aria-hidden="true" />
+            A little further, a lot more wonder
           </p>
+          <h1 id="hero-title">
+            Find your
+            <br />
+            <span>somewhere.</span>
+          </h1>
+          <p className="hero-banner__description">
+            Thoughtful trips for curious people. Find the places that make you
+            feel a little more alive.
+          </p>
+          <a className="hero-banner__button" href="#destination-spotlight">
+            Explore the collection
+            <span aria-hidden="true">↗</span>
+          </a>
+          <div className="hero-banner__social-proof">
+            <div className="hero-banner__avatars" aria-hidden="true">
+              <span>J</span>
+              <span>M</span>
+              <span>A</span>
+            </div>
+            <p>
+              <strong>Loved by 12,000+ travelers</strong>
+              <span>and counting</span>
+            </p>
+          </div>
         </div>
-        <button
-          type="button"
-          className="counter"
-          onClick={() => setCount((count) => count + 1)}
+
+        <a
+          className="hero-banner__location"
+          href="#destination-spotlight"
+          aria-label="Explore the Dolomites, Italy"
         >
-          Count is {count}
-        </button>
+          <span className="hero-banner__location-icon" aria-hidden="true">
+            <svg viewBox="0 0 24 24" fill="none">
+              <path
+                d="M19 10.1c0 5-7 11-7 11s-7-6-7-11a7 7 0 1 1 14 0Z"
+                stroke="currentColor"
+                strokeWidth="1.6"
+              />
+              <circle
+                cx="12"
+                cy="10"
+                r="2.2"
+                stroke="currentColor"
+                strokeWidth="1.6"
+              />
+            </svg>
+          </span>
+          <span>
+            <strong>Dolomites, Italy</strong>
+            <small>Somewhere worth slowing down</small>
+          </span>
+          <span className="hero-banner__location-arrow" aria-hidden="true">
+            ↗
+          </span>
+        </a>
+
+        <div className="hero-banner__note" aria-hidden="true">
+          <span className="hero-banner__note-star">✳</span>
+          <span>Go where you feel most you.</span>
+        </div>
+
+        <a
+          className="hero-banner__scroll"
+          href="#destination-spotlight"
+          aria-label="Scroll to discover more"
+        >
+          <span aria-hidden="true">↓</span>
+        </a>
       </section>
 
-      <div className="ticks"></div>
-
-      <section id="next-steps">
-        <div id="docs">
-          <svg className="icon" role="presentation" aria-hidden="true">
-            <use href="/icons.svg#documentation-icon"></use>
-          </svg>
-          <h2>Documentation</h2>
-          <p>Your questions, answered</p>
-          <ul>
-            <li>
-              <a href="https://webpack.js.org/" target="_blank" rel="noreferrer">
-                Webpack documentation
-              </a>
-            </li>
-            <li>
-              <a href="https://react.dev/" target="_blank">
-                <img className="button-icon" src={reactLogo} alt="" />
-                React documentation
-              </a>
-            </li>
-          </ul>
-        </div>
-        <div id="social">
-          <svg className="icon" role="presentation" aria-hidden="true">
-            <use href="/icons.svg#social-icon"></use>
-          </svg>
-          <h2>Connect with us</h2>
-          <p>Explore the Webpack project</p>
-          <ul>
-            <li>
-              <a
-                href="https://github.com/webpack/webpack"
-                target="_blank"
-                rel="noreferrer"
-              >
-                <svg
-                  className="button-icon"
-                  role="presentation"
-                  aria-hidden="true"
-                >
-                  <use href="/icons.svg#github-icon"></use>
-                </svg>
-                Webpack on GitHub
-              </a>
-            </li>
-          </ul>
-        </div>
+      <section
+        className="destination-spotlight"
+        id="destination-spotlight"
+        aria-label="Travel inspiration"
+      >
+        <p>LESS CHECKLIST, MORE FEELING</p>
+        <span>Make room for a different kind of getaway.</span>
+        <span className="destination-spotlight__sparkle" aria-hidden="true">
+          ✳
+        </span>
       </section>
-
-      <div className="ticks"></div>
-      <section id="spacer"></section>
-    </>
+    </div>
   )
 }
 
