@@ -1,7 +1,7 @@
 function Header() {
   return (
     <header className="site-header">
-      <span>React + Vite</span>
+      <span>React + Webpack</span>
     </header>
   )
 }
