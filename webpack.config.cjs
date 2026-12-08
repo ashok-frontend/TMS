@@ -30,10 +30,6 @@ module.exports = {
         },
       },
       {
-        test: /\.css$/i,
-        use: ['style-loader', 'css-loader'],
-      },
-      {
         test: /\.s[ac]ss$/i,
         use: ['style-loader', 'css-loader', 'sass-loader'],
       },
@@ -51,7 +47,16 @@ module.exports = {
       template: './index.html',
     }),
     new CopyWebpackPlugin({
-      patterns: [{ from: 'public', to: '.' }],
+      patterns: [
+        { from: 'public', to: '.' },
+        {
+          from: path.resolve(
+            __dirname,
+            'node_modules/bootstrap/dist/css/bootstrap.min.css',
+          ),
+          to: 'assets/css/bootstrap.min.css',
+        },
+      ],
     }),
   ],
   devServer: {
