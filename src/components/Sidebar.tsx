@@ -1,98 +1,146 @@
 import { useState } from 'react'
+import Icon, { type IconName } from './Icon'
 
-const icons: Record<string, string> = {
-  dashboard: '⌂',
-  management: '♙',
-  products: '▱',
-  categories: '▦',
-  orders: '▣',
-  referrals: '◎',
-  customers: '♧',
-  reviews: '☆',
-  blog: '▤',
-  media: '▧',
-  settings: '⚙',
-  ticket: '▢',
-  support: '●',
-  works: '▰',
+interface NavigationItem {
+  icon: IconName
+  label: string
 }
 
-const navGroups = [
+interface NavigationGroup {
+  label?: string
+  items: NavigationItem[]
+}
+
+const navGroups: NavigationGroup[] = [
   {
-    label: null,
     items: [
-      ['dashboard', 'Dashboard'],
-      ['management', 'Store Management'],
+      { icon: 'dashboard', label: 'Dashboard' },
+      { icon: 'store', label: 'Store Management' },
     ],
   },
   {
-    label: null,
+    label: 'Commerce',
     items: [
-      ['products', 'Products'],
-      ['categories', 'Categories'],
-      ['orders', 'Orders'],
-      ['referrals', 'Sell & Vendors'],
-      ['customers', 'Customers'],
-      ['reviews', 'Reviews'],
+      { icon: 'package', label: 'Products' },
+      { icon: 'tag', label: 'Categories' },
+      { icon: 'shopping-cart', label: 'Orders' },
+      { icon: 'users', label: 'Customers' },
+      { icon: 'star', label: 'Reviews' },
     ],
   },
   {
-    label: 'Site Settings',
+    label: 'Content',
     items: [
-      ['blog', 'Blog'],
-      ['media', 'Media'],
-      ['settings', 'Store Settings'],
+      { icon: 'file', label: 'Blog' },
+      { icon: 'image', label: 'Media' },
+      { icon: 'settings', label: 'Store Settings' },
     ],
   },
   {
     label: 'Support',
     items: [
-      ['ticket', 'Support Ticket'],
-      ['support', 'Help Center'],
-      ['works', 'How FreshCart Works'],
+      { icon: 'life-buoy', label: 'Help Center' },
+      { icon: 'activity', label: 'Support Tickets' },
     ],
   },
 ]
 
-function Icon({ name }: { name: string }) {
-  return <span className="sidebar-icon" aria-hidden="true">{icons[name]}</span>
-}
-
 function Sidebar() {
   const [active, setActive] = useState('Dashboard')
+  const [collapsedGroups, setCollapsedGroups] = useState<Set<string>>(
+    () => new Set(),
+  )
+
+  const toggleGroup = (label: string) => {
+    setCollapsedGroups((current) => {
+      const next = new Set(current)
+
+      if (next.has(label)) {
+        next.delete(label)
+      } else {
+        next.add(label)
+      }
+
+      return next
+    })
+  }
 
   return (
     <aside className="sidebar col-auto">
-      <a className="brand d-flex align-items-center gap-1" href="/" aria-label="FreshCart dashboard">
-        <span className="brand-leaf" aria-hidden="true">F</span>
-        <strong>Fresh<span>Cart</span></strong>
+      <a
+        className="brand d-flex align-items-center gap-2"
+        href="/"
+        aria-label="FreshCart dashboard"
+      >
+        <span className="brand-mark" aria-hidden="true">
+          F
+        </span>
+        <strong>
+          Fresh<span>Cart</span>
+        </strong>
       </a>
 
       <nav className="sidebar-nav" aria-label="Dashboard navigation">
         {navGroups.map((group, groupIndex) => (
-          <div className="nav-group" key={groupIndex}>
-            {group.label && <p className="nav-label">{group.label}</p>}
-            {group.items.map(([icon, label]) => (
+          <div
+            className={`nav-group ${
+              group.label && collapsedGroups.has(group.label) ? 'is-collapsed' : ''
+            }`}
+            key={group.label ?? `main-${groupIndex}`}
+          >
+            {group.label && (
               <button
-                className={`nav-item d-flex align-items-center gap-2 ${active === label ? 'active' : ''}`}
+                className="nav-group__toggle"
                 type="button"
-                key={label}
-                onClick={() => setActive(label)}
+                aria-expanded={!collapsedGroups.has(group.label)}
+                aria-controls={`sidebar-nav-${group.label
+                  .toLowerCase()
+                  .replace(/\s+/g, '-')}`}
+                onClick={() => {
+                  if (group.label) {
+                    toggleGroup(group.label)
+                  }
+                }}
               >
-                <Icon name={icon} />
-                <span>{label}</span>
+                <span className="nav-label">{group.label}</span>
               </button>
-            ))}
+            )}
+            <div
+              className="nav-group__items"
+              id={
+                group.label
+                  ? `sidebar-nav-${group.label.toLowerCase().replace(/\s+/g, '-')}`
+                  : undefined
+              }
+              aria-hidden={group.label ? collapsedGroups.has(group.label) : undefined}
+              inert={group.label ? collapsedGroups.has(group.label) : undefined}
+            >
+              <div className="nav-group__items-inner">
+                {group.items.map(({ icon, label }) => (
+                  <button
+                    className={`nav-item ${active === label ? 'active' : ''}`}
+                    type="button"
+                    key={label}
+                    onClick={() => setActive(label)}
+                    aria-current={active === label ? 'page' : undefined}
+                  >
+                    <Icon name={icon} className="sidebar-icon" />
+                    <span>{label}</span>
+                  </button>
+                ))}
+              </div>
+            </div>
           </div>
         ))}
-        <div className="nav-back">
-          <p className="nav-label">Backups</p>
-          <button className="nav-item d-flex align-items-center gap-2" type="button">
-            <Icon name="blog" />
-            <span>Blog</span>
-          </button>
-        </div>
       </nav>
+
+      <div className="sidebar-promo">
+        <div className="sidebar-promo__icon">
+          <Icon name="activity" />
+        </div>
+        <p>Need a hand?</p>
+        <span>Visit the help center</span>
+      </div>
     </aside>
   )
 }
