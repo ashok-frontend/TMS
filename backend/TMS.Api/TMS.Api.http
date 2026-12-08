@@ -1,9 +1,0 @@
-@TMS.Api_HostAddress = http://localhost:5000
-
-GET {{TMS.Api_HostAddress}}/api/health
-Accept: application/json
-
-###
-
-GET {{TMS.Api_HostAddress}}/api/dashboard?period=This%20year
-Accept: application/json

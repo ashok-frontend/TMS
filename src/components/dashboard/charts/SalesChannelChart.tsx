@@ -1,7 +1,7 @@
 import type { ChartData } from 'chart.js'
 import { Doughnut } from 'react-chartjs-2'
-import type { SalesData } from '../../../api/dashboard'
-import { formatCurrency } from '../../../api/dashboard'
+import type { SalesData } from '../../../data/dashboard'
+import { formatCurrency } from '../../../data/dashboard'
 import { salesOptions } from './chartConfig'
 
 interface SalesChannelChartProps {

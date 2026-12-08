@@ -1,6 +1,6 @@
 import type { ChartData } from 'chart.js'
 import { Line } from 'react-chartjs-2'
-import type { RevenueData } from '../../../api/dashboard'
+import type { RevenueData } from '../../../data/dashboard'
 import { revenueOptions } from './chartConfig'
 
 interface RevenueChartProps {

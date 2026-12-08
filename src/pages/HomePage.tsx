@@ -1,13 +1,12 @@
-import { lazy, Suspense, useEffect, useState } from 'react'
+import { lazy, Suspense, useState } from 'react'
 import {
-  fetchDashboard,
+  getDashboardData,
   formatCompactCurrency,
   formatCurrency,
   formatPercent,
   isRevenuePeriod,
-  type DashboardData,
   type RevenuePeriod,
-} from '../api/dashboard'
+} from '../data/dashboard'
 import DashboardCard from '../components/dashboard/DashboardCard'
 import MetricCard from '../components/dashboard/MetricCard'
 import Icon from '../components/Icon'
@@ -34,60 +33,7 @@ const transactionDateFormatter = new Intl.DateTimeFormat('en-GB', {
 
 function HomePage() {
   const [period, setPeriod] = useState<RevenuePeriod>('This year')
-  const [dashboard, setDashboard] = useState<DashboardData | null>(null)
-  const [error, setError] = useState<string | null>(null)
-  const [retry, setRetry] = useState(0)
-
-  useEffect(() => {
-    const controller = new AbortController()
-
-    void fetchDashboard(period, controller.signal)
-      .then((result) => {
-        setDashboard(result)
-        setError(null)
-      })
-      .catch((cause: unknown) => {
-        if (!controller.signal.aborted) {
-          setError(
-            cause instanceof Error
-              ? cause.message
-              : 'Unable to load dashboard data.',
-          )
-        }
-      })
-
-    return () => controller.abort()
-  }, [period, retry])
-
-  if (error) {
-    return (
-      <div className="dashboard-page">
-        <div className="alert alert-danger" role="alert">
-          <p className="mb-2">Could not load dashboard data: {error}</p>
-          <button
-            className="btn btn-outline-danger btn-sm"
-            type="button"
-            onClick={() => {
-              setError(null)
-              setRetry((count) => count + 1)
-            }}
-          >
-            Retry
-          </button>
-        </div>
-      </div>
-    )
-  }
-
-  if (!dashboard) {
-    return (
-      <div className="dashboard-page">
-        <div className="chart-loading" role="status">
-          Loading dashboard data…
-        </div>
-      </div>
-    )
-  }
+  const dashboard = getDashboardData(period)
 
   return (
     <div className="dashboard-page">
@@ -167,7 +113,6 @@ function HomePage() {
                   value={period}
                   onChange={(event) => {
                     if (isRevenuePeriod(event.currentTarget.value)) {
-                      setError(null)
                       setPeriod(event.currentTarget.value)
                     }
                   }}

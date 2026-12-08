@@ -62,13 +62,6 @@ module.exports = {
   devServer: {
     historyApiFallback: true,
     hot: true,
-    proxy: [
-      {
-        context: ['/api'],
-        target: 'http://localhost:5000',
-        changeOrigin: true,
-      },
-    ],
     static: {
       directory: path.resolve(__dirname, 'public'),
     },
