@@ -1,10 +1,10 @@
-import HomePage from './pages/HomePage'
 import MainLayout from './layout/MainLayout'
+import AppRoutes from './routes'
 
 function App() {
   return (
     <MainLayout>
-      <HomePage />
+      <AppRoutes />
     </MainLayout>
   )
 }

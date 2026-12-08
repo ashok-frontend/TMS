@@ -1,18 +1,35 @@
 import Icon from './Icon'
 
-function Header() {
+interface HeaderProps {
+  sidebarExpanded: boolean
+  onToggleSidebar: () => void
+}
+
+function Header({ sidebarExpanded, onToggleSidebar }: HeaderProps) {
   return (
     <header className="topbar d-flex align-items-center justify-content-between">
-      <label className="search-box">
-        <Icon name="search" />
-        <input
-          className="form-control"
-          type="search"
-          aria-label="Search dashboard"
-          placeholder="Search..."
-        />
-        <kbd>⌘ K</kbd>
-      </label>
+      <div className="topbar-left d-flex align-items-center gap-2">
+        <button
+          className="topbar-button menu-button"
+          type="button"
+          aria-label={sidebarExpanded ? 'Collapse navigation' : 'Expand navigation'}
+          aria-controls="dashboard-sidebar"
+          aria-expanded={sidebarExpanded}
+          onClick={onToggleSidebar}
+        >
+          <Icon name="menu" />
+        </button>
+        <label className="search-box">
+          <Icon name="search" />
+          <input
+            className="form-control"
+            type="search"
+            aria-label="Search dashboard"
+            placeholder="Search..."
+          />
+          <kbd>⌘ K</kbd>
+        </label>
+      </div>
       <div className="topbar-actions d-flex align-items-center gap-2">
         <button className="topbar-button" type="button" aria-label="Apps">
           <Icon name="grid" />
