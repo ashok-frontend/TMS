@@ -31,6 +31,12 @@ npm run preview
 npm run lint
 ```
 
+## Dashboard data
+
+The dashboard uses local static sample data defined in `src/data/dashboard.ts`.
+The revenue period selector switches between local sample datasets; no backend,
+API, database, or server configuration is required.
+
 
 
 

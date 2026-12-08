@@ -1,9 +1,14 @@
 import { lazy, Suspense, useState } from 'react'
-import type { IconName } from '../components/Icon'
+import {
+  getDashboardData,
+  formatCompactCurrency,
+  formatCurrency,
+  formatPercent,
+  isRevenuePeriod,
+  type RevenuePeriod,
+} from '../data/dashboard'
 import DashboardCard from '../components/dashboard/DashboardCard'
-import MetricCard, {
-  type MetricCardProps,
-} from '../components/dashboard/MetricCard'
+import MetricCard from '../components/dashboard/MetricCard'
 import Icon from '../components/Icon'
 
 const RevenueChart = lazy(
@@ -13,109 +18,6 @@ const SalesChannelChart = lazy(
   () => import('../components/dashboard/charts/SalesChannelChart'),
 )
 
-interface Transaction {
-  id: string
-  customer: string
-  date: string
-  amount: string
-  status: 'Paid' | 'Pending' | 'Refunded'
-  method: string
-}
-
-interface ActivityItem {
-  icon: IconName
-  title: string
-  detail: string
-  time: string
-  accent: 'primary' | 'success' | 'warning'
-}
-
-const metrics: MetricCardProps[] = [
-  {
-    label: 'Total earnings',
-    value: '$93,438.78',
-    change: '12.8%',
-    detail: 'vs. last month',
-    icon: 'wallet',
-    accent: 'primary',
-  },
-  {
-    label: 'Orders',
-    value: '42,339',
-    change: '8.2%',
-    detail: 'vs. last month',
-    icon: 'shopping-bag',
-    accent: 'success',
-  },
-  {
-    label: 'Customers',
-    value: '39,354',
-    change: '5.4%',
-    detail: 'vs. last month',
-    icon: 'users',
-    accent: 'warning',
-  },
-]
-
-const transactions: Transaction[] = [
-  {
-    id: '#FC2540',
-    customer: 'Neal Matthews',
-    date: '08 Dec, 2026',
-    amount: '$400.00',
-    status: 'Paid',
-    method: 'Mastercard',
-  },
-  {
-    id: '#FC2541',
-    customer: 'Jamal Burnett',
-    date: '08 Dec, 2026',
-    amount: '$380.00',
-    status: 'Pending',
-    method: 'Visa',
-  },
-  {
-    id: '#FC2542',
-    customer: 'Juan Mitchell',
-    date: '07 Dec, 2026',
-    amount: '$384.00',
-    status: 'Paid',
-    method: 'PayPal',
-  },
-  {
-    id: '#FC2543',
-    customer: 'Barry Dick',
-    date: '06 Dec, 2026',
-    amount: '$412.00',
-    status: 'Refunded',
-    method: 'Mastercard',
-  },
-]
-
-const activities: ActivityItem[] = [
-  {
-    icon: 'shopping-bag',
-    title: 'New order received',
-    detail: 'Order #FC2544 from Alex Morgan',
-    time: '12 min ago',
-    accent: 'primary',
-  },
-  {
-    icon: 'users',
-    title: 'New customer joined',
-    detail: 'Taylor Reed created an account',
-    time: '48 min ago',
-    accent: 'success',
-  },
-  {
-    icon: 'star',
-    title: 'New product review',
-    detail: '“Great quality and fast delivery”',
-    time: '2 hours ago',
-    accent: 'warning',
-  },
-]
-
 const formattedDate = new Intl.DateTimeFormat('en-US', {
   weekday: 'long',
   month: 'long',
@@ -123,8 +25,15 @@ const formattedDate = new Intl.DateTimeFormat('en-US', {
   year: 'numeric',
 }).format(new Date())
 
+const transactionDateFormatter = new Intl.DateTimeFormat('en-GB', {
+  day: '2-digit',
+  month: 'short',
+  year: 'numeric',
+})
+
 function HomePage() {
-  const [period, setPeriod] = useState('This year')
+  const [period, setPeriod] = useState<RevenuePeriod>('This year')
+  const dashboard = getDashboardData(period)
 
   return (
     <div className="dashboard-page">
@@ -144,14 +53,11 @@ function HomePage() {
       <section className="welcome-card" aria-label="Welcome">
         <div className="welcome-card__copy">
           <p className="welcome-card__eyebrow">WELCOME BACK</p>
-          <h2>Hello, Jordan!</h2>
-          <p>
-            Here&apos;s what&apos;s happening with your store today. Keep up the
-            great work!
-          </p>
+          <h2>Hello, {dashboard.welcome.name}!</h2>
+          <p>{dashboard.welcome.message}</p>
           <span className="store-health">
             <i aria-hidden="true" />
-            Your store is looking healthy
+            {dashboard.welcome.storeHealth}
           </span>
         </div>
         <div className="welcome-card__visual" aria-hidden="true">
@@ -167,18 +73,30 @@ function HomePage() {
           </svg>
           <div className="welcome-stat">
             <span>Monthly revenue</span>
-            <strong>$93.4k</strong>
+            <strong>{formatCompactCurrency(dashboard.welcome.monthlyRevenue)}</strong>
             <small>
               <Icon name="trending-up" />
-              12.8%
+              {formatPercent(dashboard.welcome.monthlyGrowthPercent)}
             </small>
           </div>
         </div>
       </section>
 
       <section className="metric-grid" aria-label="Store performance metrics">
-        {metrics.map((metric) => (
-          <MetricCard key={metric.label} {...metric} />
+        {dashboard.metrics.map((metric) => (
+          <MetricCard
+            key={metric.label}
+            label={metric.label}
+            value={
+              metric.format === 'currency'
+                ? formatCurrency(metric.value)
+                : metric.value.toLocaleString('en-US')
+            }
+            change={formatPercent(metric.changePercent)}
+            detail={metric.detail}
+            icon={metric.icon}
+            accent={metric.accent}
+          />
         ))}
       </section>
 
@@ -193,7 +111,11 @@ function HomePage() {
                 <select
                   className="form-select"
                   value={period}
-                  onChange={(event) => setPeriod(event.target.value)}
+                  onChange={(event) => {
+                    if (isRevenuePeriod(event.currentTarget.value)) {
+                      setPeriod(event.currentTarget.value)
+                    }
+                  }}
                 >
                   <option>This year</option>
                   <option>This month</option>
@@ -204,13 +126,15 @@ function HomePage() {
           >
             <div className="chart-summary">
               <div>
-                <strong>$35,723</strong>
+                <strong>{formatCurrency(dashboard.revenue.total, 0)}</strong>
                 <span className="trend-badge">
                   <Icon name="trending-up" />
-                  12.8%
+                  {formatPercent(dashboard.revenue.changePercent)}
                 </span>
               </div>
-              <span className="chart-summary__caption">vs. previous period</span>
+              <span className="chart-summary__caption">
+                {dashboard.revenue.comparison}
+              </span>
             </div>
             <div className="chart-legend">
               <span>
@@ -229,7 +153,7 @@ function HomePage() {
                 </div>
               }
             >
-              <RevenueChart />
+              <RevenueChart data={dashboard.revenue} />
             </Suspense>
           </DashboardCard>
         </div>
@@ -242,30 +166,21 @@ function HomePage() {
                 </div>
               }
             >
-              <SalesChannelChart />
+              <SalesChannelChart data={dashboard.sales} />
             </Suspense>
             <ul className="sales-list">
-              <li>
-                <span>
-                  <i className="legend-dot legend-dot--primary" />
-                  Online store
-                </span>
-                <strong>45%</strong>
-              </li>
-              <li>
-                <span>
-                  <i className="legend-dot legend-dot--info" />
-                  Marketplace
-                </span>
-                <strong>30%</strong>
-              </li>
-              <li>
-                <span>
-                  <i className="legend-dot legend-dot--success" />
-                  In-store
-                </span>
-                <strong>25%</strong>
-              </li>
+              {dashboard.sales.channels.map((channel) => (
+                <li key={channel.name}>
+                  <span>
+                    <i
+                      className="legend-dot"
+                      style={{ backgroundColor: channel.color }}
+                    />
+                    {channel.name}
+                  </span>
+                  <strong>{channel.percentage}%</strong>
+                </li>
+              ))}
             </ul>
           </DashboardCard>
         </div>
@@ -291,12 +206,18 @@ function HomePage() {
                   </tr>
                 </thead>
                 <tbody>
-                  {transactions.map((transaction) => (
+                  {dashboard.transactions.map((transaction) => (
                     <tr key={transaction.id}>
                       <td className="transaction-id">{transaction.id}</td>
                       <td>{transaction.customer}</td>
-                      <td>{transaction.date}</td>
-                      <td className="transaction-amount">{transaction.amount}</td>
+                      <td>
+                        {transactionDateFormatter.format(
+                          new Date(transaction.date),
+                        )}
+                      </td>
+                      <td className="transaction-amount">
+                        {formatCurrency(transaction.amount)}
+                      </td>
                       <td>
                         <span
                           className={`status-badge status-badge--${transaction.status.toLowerCase()}`}
@@ -327,7 +248,7 @@ function HomePage() {
             }
           >
             <ol className="activity-list">
-              {activities.map((activity) => (
+              {dashboard.activities.map((activity) => (
                 <li className="activity-item" key={activity.title}>
                   <span className={`activity-icon activity-icon--${activity.accent}`}>
                     <Icon name={activity.icon} />
