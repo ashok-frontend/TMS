@@ -1,42 +1,47 @@
 import type { ChartData } from 'chart.js'
 import { Line } from 'react-chartjs-2'
+import type { RevenueData } from '../../../api/dashboard'
 import { revenueOptions } from './chartConfig'
 
-const revenueData: ChartData<'line'> = {
-  labels: ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul'],
-  datasets: [
-    {
-      label: 'Revenue',
-      data: [28, 38, 34, 41, 39, 47, 42],
-      borderColor: '#556ee6',
-      backgroundColor: 'rgba(85, 110, 230, 0.12)',
-      borderWidth: 2,
-      pointRadius: 0,
-      pointHoverRadius: 4,
-      tension: 0.4,
-      fill: true,
-    },
-    {
-      label: 'Expenses',
-      data: [22, 24, 28, 21, 24, 26, 29],
-      borderColor: '#50a5f1',
-      borderWidth: 2,
-      pointRadius: 0,
-      pointHoverRadius: 4,
-      tension: 0.4,
-      fill: false,
-    },
-  ],
+interface RevenueChartProps {
+  data: RevenueData
 }
 
-function RevenueChart() {
+function RevenueChart({ data }: RevenueChartProps) {
+  const revenueData: ChartData<'line'> = {
+    labels: data.labels,
+    datasets: [
+      {
+        label: 'Revenue',
+        data: data.revenue,
+        borderColor: '#556ee6',
+        backgroundColor: 'rgba(85, 110, 230, 0.12)',
+        borderWidth: 2,
+        pointRadius: 0,
+        pointHoverRadius: 4,
+        tension: 0.4,
+        fill: true,
+      },
+      {
+        label: 'Expenses',
+        data: data.expenses,
+        borderColor: '#50a5f1',
+        borderWidth: 2,
+        pointRadius: 0,
+        pointHoverRadius: 4,
+        tension: 0.4,
+        fill: false,
+      },
+    ],
+  }
+
   return (
     <div className="chart">
       <Line
         data={revenueData}
         options={revenueOptions}
         role="img"
-        aria-label="Revenue and expenses from January through July"
+        aria-label={`Revenue and expenses for ${data.period}`}
       />
     </div>
   )

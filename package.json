@@ -4,7 +4,9 @@
   "version": "0.0.0",
   "type": "module",
   "scripts": {
-    "dev": "webpack serve --mode development",
+    "dev": "node scripts/dev.mjs",
+    "dev:frontend": "webpack serve --mode development",
+    "dev:api": "dotnet run --project backend/TMS.Api",
     "start": "npm run dev",
     "build": "tsc -b && webpack --mode production",
     "preview": "serve -s dist",

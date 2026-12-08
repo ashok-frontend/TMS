@@ -824,7 +824,14 @@
   position: relative;
   width: 172px;
   height: 172px;
+  display: grid;
+  place-items: center;
   margin: 0 auto 15px;
+}
+
+.donut > canvas {
+  grid-area: 1 / 1;
+  z-index: 1;
 }
 
 .donut-loading {
@@ -840,19 +847,17 @@
 }
 
 .donut-center {
-  position: absolute;
-  top: 50%;
-  left: 50%;
-  z-index: 1;
-  width: 132px;
-  height: 132px;
+  grid-area: 1 / 1;
+  z-index: 0;
+  width: 124px;
+  height: 124px;
   display: flex;
   flex-direction: column;
   align-items: center;
   justify-content: center;
   border-radius: 50%;
   background: #fff;
-  transform: translate(-50%, -50%);
+  pointer-events: none;
 }
 
 .donut-center span,
