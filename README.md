@@ -30,3 +30,9 @@ npm run preview
 ```sh
 npm run lint
 ```
+
+
+
+
+Keep commoncss style code in main.scss and make standard body tag style with box-sizing border-box
+Implement dropdown menu smooth transition like skote sidement
