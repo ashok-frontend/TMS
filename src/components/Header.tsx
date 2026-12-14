@@ -47,6 +47,9 @@ function Header({ sidebarExpanded, onToggleSidebar }: HeaderProps) {
           <span className="profile-avatar">JD</span>
           <span className="profile-name">Jordan Davis</span>
         </button>
+        <button className="btn btn-outline-primary" type="button" aria-label="Open profile">
+          User Register
+        </button>
       </div>
     </header>
   )

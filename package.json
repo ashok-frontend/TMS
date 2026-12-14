@@ -8,27 +8,30 @@
     "start": "npm run dev",
     "build": "tsc -b && webpack --mode production",
     "preview": "serve -s dist",
-    "lint": "oxlint"
+    "lint": "oxlint",
+    "api": "json-server --watch db.json --port 3001"
   },
   "dependencies": {
     "bootstrap": "^5.3.9",
     "chart.js": "^4.6.3",
     "react": "^19.3.1",
     "react-chartjs-2": "^6.0.0",
-    "react-dom": "^19.3.1"
+    "react-dom": "^19.3.1",
+    "react-router-dom": "^7.18.7"
   },
   "devDependencies": {
     "@babel/core": "^7.28.5",
     "@babel/preset-env": "^7.28.5",
     "@babel/preset-react": "^7.28.5",
     "@babel/preset-typescript": "^7.28.5",
-    "@types/node": "^26.6.6",
+    "@types/node": "^26.6.12",
     "@types/react": "^19.3.0",
     "@types/react-dom": "^19.3.0",
     "babel-loader": "^10.0.0",
     "copy-webpack-plugin": "^13.0.1",
     "css-loader": "^7.1.2",
     "html-webpack-plugin": "^5.6.4",
+    "json-server": "^0.17.4",
     "oxlint": "^1.94.0",
     "sass": "^1.108.2",
     "sass-loader": "^16.0.6",

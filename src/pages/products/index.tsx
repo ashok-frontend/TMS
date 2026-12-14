@@ -1,15 +1,7 @@
 import { useCallback, useEffect, useState } from 'react'
-import Icon from '../components/Icon'
-
-interface Product {
-  id: string
-  name: string
-  sku: string
-  category: string
-  price: number
-  stock: number
-  status: 'Active' | 'Draft'
-}
+import Icon from '../../components/Icon'
+import { productsApi, type Product, type ProductInput } from '../../api/products'
+import { getErrorMessage } from '../../api/errors'
 
 interface ProductDraft {
   name: string
@@ -19,15 +11,6 @@ interface ProductDraft {
   stock: string
   status: Product['status']
 }
-
-const initialProducts: Product[] = [
-  { id: 'PRD-1001', name: 'Classic Leather Wallet', sku: 'ACC-001', category: 'Accessories', price: 48, stock: 84, status: 'Active' },
-  { id: 'PRD-1002', name: 'Everyday Canvas Tote', sku: 'BAG-014', category: 'Bags', price: 32, stock: 126, status: 'Active' },
-  { id: 'PRD-1003', name: 'Ceramic Pour-over Set', sku: 'HOM-028', category: 'Home', price: 64, stock: 38, status: 'Active' },
-  { id: 'PRD-1004', name: 'Ribbed Cotton Beanie', sku: 'APP-009', category: 'Apparel', price: 24, stock: 0, status: 'Draft' },
-  { id: 'PRD-1005', name: 'Minimal Desk Lamp', sku: 'HOM-043', category: 'Home', price: 89, stock: 17, status: 'Active' },
-  { id: 'PRD-1006', name: 'Travel Organizer', sku: 'ACC-022', category: 'Accessories', price: 36, stock: 52, status: 'Active' },
-]
 
 function toDraft(product: Product): ProductDraft {
   return {
@@ -40,14 +23,37 @@ function toDraft(product: Product): ProductDraft {
   }
 }
 
-function ProductsPage() {
-  const [products, setProducts] = useState(initialProducts)
+function Products() {
+  const [products, setProducts] = useState<Product[]>([])
+  const [isLoading, setIsLoading] = useState(true)
+  const [isSaving, setIsSaving] = useState(false)
+  const [pageError, setPageError] = useState('')
+
   const [query, setQuery] = useState('')
   const [editingId, setEditingId] = useState<string | null>(null)
   const [draft, setDraft] = useState<ProductDraft | null>(null)
   const [isNewProduct, setIsNewProduct] = useState(false)
   const [error, setError] = useState('')
-  const [nextProductNumber, setNextProductNumber] = useState(1007)
+
+  // GET: load product list
+  const loadProducts = useCallback(async (signal?: AbortSignal) => {
+  setIsLoading(true)
+  setPageError('')
+  try {
+    setProducts(await productsApi.list(signal))
+  } catch (err) {
+    if ((err as Error).name === 'AbortError') return
+    setPageError(getErrorMessage(err))
+  } finally {
+    if (!signal?.aborted) setIsLoading(false)
+  }
+}, [])
+
+  useEffect(() => {
+    const controller = new AbortController()
+    loadProducts(controller.signal)
+    return () => controller.abort()
+  }, [loadProducts])
 
   const startEditing = (product: Product) => {
     setEditingId(product.id)
@@ -57,10 +63,9 @@ function ProductsPage() {
   }
 
   const addProduct = () => {
-    const id = `PRD-${nextProductNumber}`
-    setNextProductNumber((number) => number + 1)
+    // Temporary local row; the real id comes from the server after POST
     const product: Product = {
-      id,
+      id: `temp-${Date.now()}`,
       name: '',
       sku: '',
       category: '',
@@ -88,16 +93,15 @@ function ProductsPage() {
     if (!editingId) return
 
     const handleKeyDown = (event: KeyboardEvent) => {
-      if (event.key === 'Escape') {
-        cancelEditing()
-      }
+      if (event.key === 'Escape') cancelEditing()
     }
 
     window.addEventListener('keydown', handleKeyDown)
     return () => window.removeEventListener('keydown', handleKeyDown)
   }, [cancelEditing, editingId])
 
-  const saveProduct = () => {
+  // POST (new) / PUT (existing)
+  const saveProduct = async () => {
     if (!editingId || !draft) return
 
     const price = Number(draft.price)
@@ -106,8 +110,10 @@ function ProductsPage() {
       !draft.name.trim() ||
       !draft.sku.trim() ||
       !draft.category.trim() ||
+      draft.price.trim() === '' ||
       !Number.isFinite(price) ||
       price < 0 ||
+      draft.stock.trim() === '' ||
       !Number.isInteger(stock) ||
       stock < 0
     ) {
@@ -115,33 +121,49 @@ function ProductsPage() {
       return
     }
 
-    setProducts((current) =>
-      current.map((product) =>
-        product.id === editingId
-          ? {
-              ...product,
-              name: draft.name.trim(),
-              sku: draft.sku.trim(),
-              category: draft.category.trim(),
-              price,
-              stock,
-              status: draft.status,
-            }
-          : product,
-      ),
-    )
-    setEditingId(null)
-    setDraft(null)
-    setIsNewProduct(false)
-    setError('')
+    const payload: ProductInput = {
+      name: draft.name.trim(),
+      sku: draft.sku.trim(),
+      category: draft.category.trim(),
+      price,
+      stock,
+      status: draft.status,
+    }
+
+    setIsSaving(true)
+    try {
+      const saved = isNewProduct
+        ? await productsApi.create(payload)
+        : await productsApi.update(editingId, payload)
+
+      // Replace the placeholder / old row with the server's version
+      setProducts((current) =>
+        current.map((product) => (product.id === editingId ? saved : product)),
+      )
+      setEditingId(null)
+      setDraft(null)
+      setIsNewProduct(false)
+      setError('')
+    } catch {
+      setError('Could not save the product. Please try again.')
+    } finally {
+      setIsSaving(false)
+    }
   }
 
-  const deleteProduct = (product: Product) => {
+  // DELETE
+  const deleteProduct = async (product: Product) => {
     if (!window.confirm(`Delete "${product.name}"? This action cannot be undone.`)) {
       return
     }
 
-    setProducts((current) => current.filter((item) => item.id !== product.id))
+    setPageError('')
+    try {
+      await productsApi.remove(product.id)
+      setProducts((current) => current.filter((item) => item.id !== product.id))
+    } catch {
+      setPageError('Could not delete the product. Please try again.')
+    }
   }
 
   const filteredProducts = products.filter((product) =>
@@ -172,7 +194,7 @@ function ProductsPage() {
           className="product-add-button"
           type="button"
           onClick={addProduct}
-          disabled={editingId !== null}
+          disabled={editingId !== null || isLoading}
         >
           Add product
         </button>
@@ -209,57 +231,71 @@ function ProductsPage() {
               </tr>
             </thead>
             <tbody>
-              {filteredProducts.map((product) => (
-                <tr key={product.id}>
-                  <td>
-                    <div className="product-name">
-                      <strong>{product.name || 'New product'}</strong>
-                      <span>{product.id}</span>
-                    </div>
-                  </td>
-                  <td><span className="product-sku">{product.sku || '-'}</span></td>
-                  <td>{product.category || '-'}</td>
-                  <td>${product.price.toFixed(2)}</td>
-                  <td>
-                    <span className={product.stock === 0 ? 'product-stock product-stock--empty' : 'product-stock'}>
-                      {product.stock}
-                    </span>
-                  </td>
-                  <td>
-                    <span className={`product-status product-status--${product.status.toLowerCase()}`}>
-                      {product.status}
-                    </span>
-                  </td>
-                  <td>
-                    <div className="product-row-actions">
-                      <button
-                        className="product-icon-action"
-                        type="button"
-                        onClick={() => startEditing(product)}
-                        disabled={editingId !== null}
-                        aria-label={`Edit ${product.name || 'new product'}`}
-                        title="Edit product"
-                      >
-                        <Icon name="edit" />
-                      </button>
-                      <button
-                        className="product-icon-action product-icon-action--delete"
-                        type="button"
-                        onClick={() => deleteProduct(product)}
-                        disabled={editingId !== null}
-                        aria-label={`Delete ${product.name || 'new product'}`}
-                        title="Delete product"
-                      >
-                        <Icon name="trash" />
-                      </button>
-                    </div>
+              {isLoading && (
+                <tr>
+                  <td className="product-empty" colSpan={7}>Loading products...</td>
+                </tr>
+              )}
+              {pageError && (
+                <tr>
+                  <td className="product-empty" colSpan={7} role="alert">
+                    {pageError}{' '}
+                    <button type="button" onClick={() => loadProducts()}>Retry</button>
                   </td>
                 </tr>
-              ))}
-              {filteredProducts.length === 0 && (
+              )}
+              {!isLoading &&
+                filteredProducts.map((product) => (
+                  <tr key={product.id}>
+                    <td>
+                      <div className="product-name">
+                        <strong>{product.name || 'New product'}</strong>
+                        <span>{product.id.startsWith('temp-') ? 'Unsaved' : product.id}</span>
+                      </div>
+                    </td>
+                    <td><span className="product-sku">{product.sku || '-'}</span></td>
+                    <td>{product.category || '-'}</td>
+                    <td>${Number(product.price).toFixed(2)}</td>
+                    <td>
+                      <span className={product.stock === 0 ? 'product-stock product-stock--empty' : 'product-stock'}>
+                        {product.stock}
+                      </span>
+                    </td>
+                    <td>
+                      <span className={`product-status product-status--${product.status.toLowerCase()}`}>
+                        {product.status}
+                      </span>
+                    </td>
+                    <td>
+                      <div className="product-row-actions">
+                        <button
+                          className="product-icon-action"
+                          type="button"
+                          onClick={() => startEditing(product)}
+                          disabled={editingId !== null}
+                          aria-label={`Edit ${product.name || 'new product'}`}
+                          title="Edit product"
+                        >
+                          <Icon name="edit" />
+                        </button>
+                        <button
+                          className="product-icon-action product-icon-action--delete"
+                          type="button"
+                          onClick={() => deleteProduct(product)}
+                          disabled={editingId !== null}
+                          aria-label={`Delete ${product.name || 'new product'}`}
+                          title="Delete product"
+                        >
+                          <Icon name="trash" />
+                        </button>
+                      </div>
+                    </td>
+                  </tr>
+                ))}
+              {!isLoading && !pageError && filteredProducts.length === 0 && (
                 <tr>
                   <td className="product-empty" colSpan={7}>
-                    No products match your search.
+                    {query ? 'No products match your search.' : 'No products yet.'}
                   </td>
                 </tr>
               )}
@@ -272,9 +308,7 @@ function ProductsPage() {
         <div
           className="product-drawer-backdrop"
           onMouseDown={(event) => {
-            if (event.target === event.currentTarget) {
-              cancelEditing()
-            }
+            if (event.target === event.currentTarget) cancelEditing()
           }}
         >
           <section
@@ -372,8 +406,8 @@ function ProductsPage() {
                 <button className="product-drawer__cancel" type="button" onClick={cancelEditing}>
                   Cancel
                 </button>
-                <button className="product-add-button" type="submit">
-                  {isNewProduct ? 'Add product' : 'Save changes'}
+                <button className="product-add-button" type="submit" disabled={isSaving}>
+                  {isSaving ? 'Saving...' : isNewProduct ? 'Add product' : 'Save changes'}
                 </button>
               </footer>
             </form>
@@ -384,4 +418,4 @@ function ProductsPage() {
   )
 }
 
-export default ProductsPage
+export default Products

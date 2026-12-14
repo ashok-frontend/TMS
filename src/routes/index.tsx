@@ -1,23 +1,22 @@
-import { lazy, Suspense } from 'react'
+import { Navigate, Route, Routes } from 'react-router-dom'
+import ProductsPage from '../pages/products'
+import Users from '../pages/users'
+import UserRegister from '../pages/users/UserRegister'
+import { Suspense } from 'react'
 
-const HomePage = lazy(() => import('../pages/HomePage'))
-const ProductsPage = lazy(() => import('../pages/ProductsPage'))
 
-function AppRoutes() {
-  const pathname = window.location.pathname.replace(/\/+$/, '') || '/'
-  const Page = pathname === '/products' ? ProductsPage : HomePage
 
+
+export default function AppRoutes() {
   return (
-    <Suspense
-      fallback={
-        <div className="page-loading" role="status">
-          Loading page...
-        </div>
-      }
-    >
-      <Page />
+    <Suspense fallback={<p className="p-4">Loading...</p>}>
+      <Routes>
+        <Route path="/" element={<Navigate to="/products" replace />} />
+      <Route path="/products" element={<ProductsPage />} />
+      <Route path="/users" element={<Users />} />
+      <Route path="/users/register" element={<UserRegister />} />
+      <Route path="*" element={<p className="p-4">Page not found</p>} />
+      </Routes>
     </Suspense>
   )
 }
-
-export default AppRoutes
