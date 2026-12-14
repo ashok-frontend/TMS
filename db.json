@@ -1,0 +1,109 @@
+{
+  "products": [
+    {
+      "id": "PRD-1001",
+      "name": "Classic Leather Wallet",
+      "sku": "ACC-001",
+      "category": "Accessories",
+      "price": 48,
+      "stock": 84,
+      "status": "Active"
+    },
+    {
+      "name": "Advik",
+      "sku": "kii",
+      "category": "po",
+      "price": 500,
+      "stock": 2,
+      "status": "Active",
+      "id": "BGJqKsd"
+    },
+    {
+      "name": "Khushbu",
+      "sku": "jh",
+      "category": "jkk",
+      "price": 500,
+      "stock": 26,
+      "status": "Active",
+      "id": "cmU4ZJS"
+    },
+    {
+      "name": "Raaj",
+      "sku": "ef",
+      "category": "rrr",
+      "price": 250,
+      "stock": 3,
+      "status": "Active",
+      "id": "WDavs1_"
+    },
+    {
+      "name": "KAAZU",
+      "sku": "HHDHR",
+      "category": "EFF`1`",
+      "price": 555,
+      "stock": 5,
+      "status": "Active",
+      "id": "9NYm3Bh"
+    },
+    {
+      "name": "Nisha",
+      "sku": "xd",
+      "category": "ggsh",
+      "price": 599,
+      "stock": 2,
+      "status": "Active",
+      "id": "3JMiT-O"
+    },
+    {
+      "name": "fsge",
+      "sku": "rthrh",
+      "category": "dfg",
+      "price": 777,
+      "stock": 66,
+      "status": "Draft",
+      "id": "BZUBhXD"
+    }
+  ],
+  "categories": [
+    {
+      "id": 1,
+      "name": "Accessories"
+    },
+    {
+      "id": 2,
+      "name": "Bags"
+    },
+    {
+      "id": 3,
+      "name": "Home"
+    },
+    {
+      "id": 4,
+      "name": "Apparel"
+    }
+  ],
+  "customers": [
+    {
+      "id": 1,
+      "name": "Riya Sharma",
+      "email": "riya@example.com",
+      "city": "Mumbai"
+    },
+    {
+      "id": 2,
+      "name": "Amit Patel",
+      "email": "amit@example.com",
+      "city": "Pune"
+    }
+  ],
+  "orders": [
+    {
+      "id": 1,
+      "customerId": 1,
+      "productId": "PRD-1001",
+      "quantity": 2,
+      "total": 96,
+      "status": "Paid"
+    }
+  ]
+}

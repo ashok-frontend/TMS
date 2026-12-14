@@ -59,11 +59,25 @@ module.exports = {
       ],
     }),
   ],
+  // devServer: {
+  //   historyApiFallback: true,
+  //   hot: true,
+  //   static: {
+  //     directory: path.resolve(__dirname, 'public'),
+  //   },
+  // },
+
   devServer: {
+    port: 3000,
     historyApiFallback: true,
-    hot: true,
-    static: {
-      directory: path.resolve(__dirname, 'public'),
-    },
+    proxy: [
+      {
+        context: ['/api'],
+        target: 'http://localhost:3001',
+        pathRewrite: { '^/api': '' },
+        changeOrigin: true,
+      },
+    ],
   },
+
 }

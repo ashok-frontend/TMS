@@ -4,10 +4,13 @@ export type IconName =
   | 'box'
   | 'calendar'
   | 'dashboard'
+  | 'close'
+  | 'edit'
   | 'file'
   | 'grid'
   | 'image'
   | 'life-buoy'
+  | 'menu'
   | 'more-horizontal'
   | 'package'
   | 'search'
@@ -17,6 +20,7 @@ export type IconName =
   | 'star'
   | 'store'
   | 'tag'
+  | 'trash'
   | 'trending-up'
   | 'users'
   | 'wallet'
@@ -38,11 +42,16 @@ const iconPaths: Record<IconName, readonly string[]> = {
     'M3 10h18',
     'M5 4h14a2 2 0 0 1 2 2v14H3V6a2 2 0 0 1 2-2z',
   ],
+  close: ['M18 6 6 18', 'm6 6 12 12'],
   dashboard: [
     'M3 3h8v8H3z',
     'M13 3h8v5h-8z',
     'M13 10h8v11h-8z',
     'M3 13h8v8H3z',
+  ],
+  edit: [
+    'M12 20h9',
+    'M16.5 3.5a2.1 2.1 0 0 1 3 3L8 18l-4 1 1-4z',
   ],
   file: [
     'M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z',
@@ -69,6 +78,7 @@ const iconPaths: Record<IconName, readonly string[]> = {
     'm9.1 14.9-4.2 4.2',
     'M12 15a3 3 0 1 0 0-6 3 3 0 0 0 0 6z',
   ],
+  menu: ['M4 6h16', 'M4 12h16', 'M4 18h16'],
   'more-horizontal': ['M5 12h.01', 'M12 12h.01', 'M19 12h.01'],
   package: [
     'M21 8V16L12 21 3 16V8l9-5z',
@@ -98,6 +108,13 @@ const iconPaths: Record<IconName, readonly string[]> = {
     'M9 21v-7h6v7',
   ],
   tag: ['m20.6 13.4-7.2 7.2L3 10.2V3h7.2z', 'M7.5 7.5h.01'],
+  trash: [
+    'M3 6h18',
+    'M8 6V4h8v2',
+    'M19 6l-1 14H6L5 6',
+    'M10 11v5',
+    'M14 11v5',
+  ],
   'trending-up': ['m3 17 6-6 4 4 8-8', 'M15 7h6v6'],
   users: [
     'M16 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2',

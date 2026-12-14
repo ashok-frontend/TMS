@@ -4,6 +4,7 @@ import Icon, { type IconName } from './Icon'
 interface NavigationItem {
   icon: IconName
   label: string
+  href?: string
 }
 
 interface NavigationGroup {
@@ -14,14 +15,14 @@ interface NavigationGroup {
 const navGroups: NavigationGroup[] = [
   {
     items: [
-      { icon: 'dashboard', label: 'Dashboard' },
+      { icon: 'dashboard', label: 'Dashboard', href: '/' },
       { icon: 'store', label: 'Store Management' },
     ],
   },
   {
     label: 'Commerce',
     items: [
-      { icon: 'package', label: 'Products' },
+      { icon: 'package', label: 'Products', href: '/products' },
       { icon: 'tag', label: 'Categories' },
       { icon: 'shopping-cart', label: 'Orders' },
       { icon: 'users', label: 'Customers' },
@@ -45,8 +46,16 @@ const navGroups: NavigationGroup[] = [
   },
 ]
 
-function Sidebar() {
-  const [active, setActive] = useState('Dashboard')
+interface SidebarProps {
+  collapsed: boolean
+}
+
+function Sidebar({ collapsed }: SidebarProps) {
+  const [active, setActive] = useState(
+    window.location.pathname.replace(/\/+$/, '') === '/products'
+      ? 'Products'
+      : 'Dashboard',
+  )
   const [collapsedGroups, setCollapsedGroups] = useState<Set<string>>(
     () => new Set(),
   )
@@ -66,7 +75,11 @@ function Sidebar() {
   }
 
   return (
-    <aside className="sidebar col-auto">
+    <aside
+      id="dashboard-sidebar"
+      className={`sidebar col-auto ${collapsed ? 'is-collapsed' : ''}`}
+      aria-hidden={collapsed}
+    >
       <a
         className="brand d-flex align-items-center gap-2"
         href="/"
@@ -116,17 +129,30 @@ function Sidebar() {
               inert={group.label ? collapsedGroups.has(group.label) : undefined}
             >
               <div className="nav-group__items-inner">
-                {group.items.map(({ icon, label }) => (
-                  <button
-                    className={`nav-item ${active === label ? 'active' : ''}`}
-                    type="button"
-                    key={label}
-                    onClick={() => setActive(label)}
-                    aria-current={active === label ? 'page' : undefined}
-                  >
-                    <Icon name={icon} className="sidebar-icon" />
-                    <span>{label}</span>
-                  </button>
+                {group.items.map(({ icon, label, href }) => (
+                  href ? (
+                    <a
+                      className={`nav-item ${active === label ? 'active' : ''}`}
+                      href={href}
+                      key={label}
+                      aria-current={active === label ? 'page' : undefined}
+                      onClick={() => setActive(label)}
+                    >
+                      <Icon name={icon} className="sidebar-icon" />
+                      <span>{label}</span>
+                    </a>
+                  ) : (
+                    <button
+                      className={`nav-item ${active === label ? 'active' : ''}`}
+                      type="button"
+                      key={label}
+                      onClick={() => setActive(label)}
+                      aria-current={active === label ? 'page' : undefined}
+                    >
+                      <Icon name={icon} className="sidebar-icon" />
+                      <span>{label}</span>
+                    </button>
+                  )
                 ))}
               </div>
             </div>
