@@ -24,6 +24,7 @@ const navGroups: NavigationGroup[] = [
     items: [
       { icon: 'package', label: 'Products', href: '/products' },
       { icon: 'tag', label: 'Categories' },
+      { icon: 'users', label: 'Employees', href: '/employees' },
       { icon: 'shopping-cart', label: 'Orders' },
       { icon: 'users', label: 'Customers' },
       { icon: 'star', label: 'Reviews' },
