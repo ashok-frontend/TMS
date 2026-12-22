@@ -1,16 +1,5 @@
 import { request } from './client'
-
-export interface Product {
-  id: string
-  name: string
-  sku: string
-  category: string
-  price: number
-  stock: number
-  status: 'Active' | 'Draft'
-}
-
-export type ProductInput = Omit<Product, 'id'>
+import type { Product, ProductInput } from '../types/product'
 
 export const productsApi = {
   list: (signal?: AbortSignal) => request<Product[]>('/products', { signal }),
