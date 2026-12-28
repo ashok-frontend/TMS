@@ -26,7 +26,7 @@ const navGroups: NavigationGroup[] = [
       { icon: 'tag', label: 'Categories' },
       { icon: 'users', label: 'Employees', href: '/employees' },
       { icon: 'shopping-cart', label: 'Orders' },
-      { icon: 'users', label: 'Customers' },
+      { icon: 'users', label: 'Customers', href: '/customers' },
       { icon: 'star', label: 'Reviews' },
     ],
   },
@@ -47,30 +47,26 @@ const navGroups: NavigationGroup[] = [
   },
 ]
 
+// "/" matches only itself; other links also match their sub-pages (/customers/12)
+const isActivePath = (pathname: string, href: string) =>
+  href === '/' ? pathname === '/' : pathname === href || pathname.startsWith(`${href}/`)
+
+const getGroupId = (label: string) =>
+  `sidebar-nav-${label.toLowerCase().replace(/\s+/g, '-')}`
+
 interface SidebarProps {
   collapsed: boolean
 }
 
 function Sidebar({ collapsed }: SidebarProps) {
-  const [active, setActive] = useState(
-    window.location.pathname.replace(/\/+$/, '') === '/products'
-      ? 'Products'
-      : 'Dashboard',
-  )
-  const [collapsedGroups, setCollapsedGroups] = useState<Set<string>>(
-    () => new Set(),
-  )
+  const pathname = window.location.pathname.replace(/\/+$/, '') || '/'
+  const [collapsedGroups, setCollapsedGroups] = useState<Set<string>>(() => new Set())
 
   const toggleGroup = (label: string) => {
     setCollapsedGroups((current) => {
       const next = new Set(current)
-
-      if (next.has(label)) {
-        next.delete(label)
-      } else {
-        next.add(label)
-      }
-
+      if (next.has(label)) next.delete(label)
+      else next.add(label)
       return next
     })
   }
@@ -81,84 +77,72 @@ function Sidebar({ collapsed }: SidebarProps) {
       className={`sidebar col-auto ${collapsed ? 'is-collapsed' : ''}`}
       aria-hidden={collapsed}
     >
-      <a
-        className="brand d-flex align-items-center gap-2"
-        href="/"
-        aria-label="FreshCart dashboard"
-      >
-        <span className="brand-mark" aria-hidden="true">
-          F
-        </span>
+      <a className="brand d-flex align-items-center gap-2" href="/" aria-label="Prime Bill dashboard">
+        <span className="brand-mark" aria-hidden="true">P</span>
         <strong>
-          Fresh<span>Cart</span>
+          Prime<span>Bill</span>
         </strong>
       </a>
 
       <nav className="sidebar-nav" aria-label="Dashboard navigation">
-        {navGroups.map((group, groupIndex) => (
-          <div
-            className={`nav-group ${
-              group.label && collapsedGroups.has(group.label) ? 'is-collapsed' : ''
-            }`}
-            key={group.label ?? `main-${groupIndex}`}
-          >
-            {group.label && (
-              <button
-                className="nav-group__toggle"
-                type="button"
-                aria-expanded={!collapsedGroups.has(group.label)}
-                aria-controls={`sidebar-nav-${group.label
-                  .toLowerCase()
-                  .replace(/\s+/g, '-')}`}
-                onClick={() => {
-                  if (group.label) {
-                    toggleGroup(group.label)
-                  }
-                }}
+        {navGroups.map(({ label: groupLabel, items }) => {
+          const isClosed = groupLabel ? collapsedGroups.has(groupLabel) : false
+          const groupId = groupLabel ? getGroupId(groupLabel) : undefined
+
+          return (
+            <div className={`nav-group ${isClosed ? 'is-collapsed' : ''}`} key={groupLabel ?? 'main'}>
+              {groupLabel && (
+                <button
+                  className="nav-group__toggle"
+                  type="button"
+                  aria-expanded={!isClosed}
+                  aria-controls={groupId}
+                  onClick={() => toggleGroup(groupLabel)}
+                >
+                  <span className="nav-label">{groupLabel}</span>
+                </button>
+              )}
+              <div
+                className="nav-group__items"
+                id={groupId}
+                aria-hidden={isClosed}
+                inert={isClosed}
               >
-                <span className="nav-label">{group.label}</span>
-              </button>
-            )}
-            <div
-              className="nav-group__items"
-              id={
-                group.label
-                  ? `sidebar-nav-${group.label.toLowerCase().replace(/\s+/g, '-')}`
-                  : undefined
-              }
-              aria-hidden={group.label ? collapsedGroups.has(group.label) : undefined}
-              inert={group.label ? collapsedGroups.has(group.label) : undefined}
-            >
-              <div className="nav-group__items-inner">
-                {group.items.map(({ icon, label, href }) => (
-                  href ? (
-                    <a
-                      className={`nav-item ${active === label ? 'active' : ''}`}
-                      href={href}
-                      key={label}
-                      aria-current={active === label ? 'page' : undefined}
-                      onClick={() => setActive(label)}
-                    >
-                      <Icon name={icon} className="sidebar-icon" />
-                      <span>{label}</span>
-                    </a>
-                  ) : (
-                    <button
-                      className={`nav-item ${active === label ? 'active' : ''}`}
-                      type="button"
-                      key={label}
-                      onClick={() => setActive(label)}
-                      aria-current={active === label ? 'page' : undefined}
-                    >
-                      <Icon name={icon} className="sidebar-icon" />
-                      <span>{label}</span>
-                    </button>
-                  )
-                ))}
+                <div className="nav-group__items-inner">
+                  {items.map(({ icon, label, href }) => {
+                    const content = (
+                      <>
+                        <Icon name={icon} className="sidebar-icon" />
+                        <span>{label}</span>
+                      </>
+                    )
+
+                    if (!href) {
+                      // No page yet
+                      return (
+                        <button className="nav-item" type="button" key={label}>
+                          {content}
+                        </button>
+                      )
+                    }
+
+                    const isActive = isActivePath(pathname, href)
+                    return (
+                      <a
+                        className={`nav-item ${isActive ? 'active' : ''}`}
+                        href={href}
+                        key={label}
+                        aria-current={isActive ? 'page' : undefined}
+                      >
+                        {content}
+                      </a>
+                    )
+                  })}
+                </div>
               </div>
             </div>
-          </div>
-        ))}
+          )
+        })}
       </nav>
 
       <div className="sidebar-promo">

@@ -1,13 +1,13 @@
 {
   "products": [
     {
-      "id": "PRD-1001",
-      "name": "Classic Leather Wallet",
+      "name": "Classic Leather Wallet d",
       "sku": "ACC-001",
       "category": "Accessories",
       "price": 48,
       "stock": 84,
-      "status": "Active"
+      "status": "Active",
+      "id": "PRD-1001"
     },
     {
       "name": "Advik",
@@ -103,6 +103,19 @@
       "name": "Amit Patel",
       "email": "amit@example.com",
       "city": "Pune"
+    },
+    {
+      "name": "Ashok Rao",
+      "phone": "9022420942",
+      "alternatePhone": "",
+      "email": "",
+      "type": "Retail",
+      "gstin": "",
+      "address": "239/1910 Motilal Nagar No. 1, Road No.4, Opp. Vibgyor High School, Goregaon West",
+      "city": "Mumbai North West",
+      "outstanding": 0,
+      "status": "Active",
+      "id": 3
     }
   ],
   "orders": [

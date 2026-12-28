@@ -1,16 +1,8 @@
 import { useCallback, useEffect, useState } from 'react'
 import Icon from '../../components/Icon'
-import { productsApi, type Product, type ProductInput } from '../../api/products'
 import { getErrorMessage } from '../../api/errors'
-
-interface ProductDraft {
-  name: string
-  sku: string
-  category: string
-  price: string
-  stock: string
-  status: Product['status']
-}
+import type { Product, ProductDraft } from '../../types/product'
+import { productsApi } from '../../api/products'
 
 function toDraft(product: Product): ProductDraft {
   return {
