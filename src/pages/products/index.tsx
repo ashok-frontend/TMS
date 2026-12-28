@@ -1,7 +1,7 @@
 import { useCallback, useEffect, useState } from 'react'
 import Icon from '../../components/Icon'
 import { getErrorMessage } from '../../api/errors'
-import type { Product, ProductDraft } from '../../types/product'
+import type { Product, ProductDraft, ProductInput } from '../../types/product'
 import { productsApi } from '../../api/products'
 
 function toDraft(product: Product): ProductDraft {
