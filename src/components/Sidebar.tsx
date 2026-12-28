@@ -17,6 +17,7 @@ const navGroups: NavigationGroup[] = [
     items: [
       { icon: 'dashboard', label: 'Dashboard', href: '/' },
       { icon: 'store', label: 'Store Management' },
+      { icon: 'users', label: 'Access Users', href: '/access-users' },
     ],
   },
   {

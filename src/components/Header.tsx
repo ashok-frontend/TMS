@@ -1,4 +1,5 @@
 import Icon from './Icon'
+import { useAuth } from '../userRoleManagement/AuthContext'
 
 interface HeaderProps {
   sidebarExpanded: boolean
@@ -6,6 +7,7 @@ interface HeaderProps {
 }
 
 function Header({ sidebarExpanded, onToggleSidebar }: HeaderProps) {
+  const { user, logout } = useAuth()
   return (
     <header className="topbar d-flex align-items-center justify-content-between">
       <div className="topbar-left d-flex align-items-center gap-2">
@@ -44,11 +46,11 @@ function Header({ sidebarExpanded, onToggleSidebar }: HeaderProps) {
         </button>
         <span className="topbar-divider" aria-hidden="true" />
         <button className="profile-button" type="button" aria-label="Open profile">
-          <span className="profile-avatar">JD</span>
-          <span className="profile-name">Alex Roy</span>
+          <span className="profile-avatar">{user?.username.slice(0, 2).toUpperCase()}</span>
+          <span className="profile-name">{user?.username}</span>
         </button>
-        <button className="btn btn-outline-primary" type="button" aria-label="Open profile">
-          User Register
+        <button className="btn btn-outline-primary" type="button" onClick={logout}>
+          Sign out
         </button>
       </div>
     </header>

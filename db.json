@@ -1,4 +1,27 @@
 {
+  "authUsers": [
+    {
+      "id": 1,
+      "username": "admin",
+      "email": "advik@dataminesolution.com",
+      "password": "Advik@123",
+      "role": "admin"
+    },
+    {
+      "id": 2,
+      "username": "superadmin",
+      "email": "superadmin@advik.com",
+      "password": "123456",
+      "role": "super_admin"
+    },
+    {
+      "username": "khushbu",
+      "email": "khushbu@gmail.com",
+      "password": "Ashok@2026",
+      "role": "admin",
+      "id": 3
+    }
+  ],
   "products": [
     {
       "name": "Classic Leather Wallet d",
@@ -116,6 +139,19 @@
       "outstanding": 0,
       "status": "Active",
       "id": 3
+    },
+    {
+      "name": "Vedant",
+      "phone": "9033244266",
+      "alternatePhone": "",
+      "email": "",
+      "type": "Retail",
+      "gstin": "",
+      "address": "",
+      "city": "Mumbai",
+      "outstanding": 0,
+      "status": "Active",
+      "id": 4
     }
   ],
   "orders": [
