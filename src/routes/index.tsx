@@ -8,6 +8,7 @@ import Customer from '../pages/customer'
 import LoginPage from '../userRoleManagement/LoginPage'
 import AccessUsers from '../userRoleManagement/AccessUsers'
 import { useAuth } from '../userRoleManagement/AuthContext'
+import Dashboard from '../pages/dashboard'
 
 
 
@@ -26,6 +27,7 @@ export default function AppRoutes() {
   return (
     <Suspense fallback={<p className="p-4">Loading...</p>}>
       <Routes>
+        <Route path="/" element={<Dashboard />} />
       <Route path="/login" element={<Navigate to="/" replace />} />
       <Route path="/products" element={<ProductsPage />} />
       <Route path="/users" element={<Users />} />
