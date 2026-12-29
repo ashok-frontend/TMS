@@ -5,6 +5,8 @@ import Icon from '../../components/Icon'
 import { getErrorMessage } from '../../api/errors'
 import { customersApi } from '../../api/customer'
 import type { Customer, CustomerDraft, CustomerInput } from '../../types/customer'
+import Counter from '../orders'
+import Product from '../orders/product'
 
 const mobile = /^[6-9]\d{9}$/
 const gstin = /^\d{2}[A-Z]{5}\d{4}[A-Z][1-9A-Z]Z[0-9A-Z]$/
@@ -322,6 +324,14 @@ function Customers() {
           </section>
         </div>
       )}
+
+      <br />
+      <Counter />
+      <br />
+      <Product name="Laptop" price={45000} />
+      <Product name="Tablet" price={25000} />
+      <Product name="Mobile" price={15000} />
+
     </div>
   )
 }

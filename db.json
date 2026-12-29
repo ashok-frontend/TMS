@@ -116,10 +116,17 @@
   ],
   "customers": [
     {
-      "id": 1,
       "name": "Riya Sharma",
+      "phone": "9087776678",
+      "alternatePhone": "",
       "email": "riya@example.com",
-      "city": "Mumbai"
+      "type": "Wholesale",
+      "gstin": "",
+      "address": "",
+      "city": "Mumbai",
+      "outstanding": 0,
+      "status": "Active",
+      "id": 1
     },
     {
       "id": 2,
@@ -131,7 +138,7 @@
       "name": "Ashok Rao",
       "phone": "9022420942",
       "alternatePhone": "",
-      "email": "",
+      "email": "test@test.com",
       "type": "Retail",
       "gstin": "",
       "address": "239/1910 Motilal Nagar No. 1, Road No.4, Opp. Vibgyor High School, Goregaon West",
